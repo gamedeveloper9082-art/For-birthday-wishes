@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayesha Apu's Grand Birthday Surprise 🎉</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Tone.js for complex, layered party music and sound effects -->
+    <script src="https://unpkg.com/tone@14.7.58/build/Tone.js"></script>
+    <style>
+        /* Custom Fonts and Global Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;700;900&display=swap');
+        
+        .font-stylish { font-family: 'Dancing Script', cursive; }
+        .font-professional { font-family: 'Inter', sans-serif; }
+
+        /* 1. Main Page Gradient (Soft, elegant) */
+        .page-gradient { background: linear-gradient(135deg, #f0e6ff 0%, #ffe6f0 100%); }
+
+        /* 2. Birthday Page Gradient (Party, dynamic) */
+        .birthday-gradient { background: radial-gradient(circle at top right, #ff4d4d 0%, #ff8c69 50%, #ffc107 100%); }
+
+        /* Pulsating button effect for call to action */
+        @keyframes pulse-once {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 100, 100, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 15px rgba(255, 200, 0, 1); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 100, 100, 0); }
+        }
+        .pulsate-btn { animation: pulse-once 1.5s infinite; }
+
+        /* Countdown text animation */
+        @keyframes popIn {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .countdown-text { animation: popIn 0.5s ease-out forwards; }
+
+        /* 3. Final Message GRAND REVEAL Effect */
+        @keyframes grandReveal {
+            0% { transform: scale(0); opacity: 0; filter: blur(20px); }
+            60% { transform: scale(1.1); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .reveal-message {
+            animation: grandReveal 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px #ffeb3b;
+        }
+
+        /* Confetti particle styles */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: fall 5s ease-in forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(1080deg); opacity: 0; }
+        }
+        
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 page-gradient">
+
+    <!-- Main App Container -->
+    <div id="app-container" class="w-full max-w-2xl bg-white shadow-2xl rounded-3xl p-6 md:p-12 text-center transition-all duration-700 ease-in-out border-8 border-transparent">
+        
+        <!-- Screen 1: Landing Page (Home) -->
+        <div id="landing-page" class="flex flex-col items-center justify-center space-y-8 min-h-[40vh] transition-opacity duration-500">
+            
+            <h1 class="text-4xl md:text-6xl text-purple-700 font-stylish leading-tight tracking-wider p-4 border-b-4 border-dashed border-purple-300">
+                A little surprise from your brother
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-700 font-professional font-bold">
+                @hellborn.editor
+            </p>
+
+            <button id="click-button" class="mt-10 py-4 px-10 bg-gradient-to-r from-red-500 to-pink-600 text-white text-2xl font-professional font-black rounded-full shadow-2xl hover:shadow-3xl transition duration-300 transform hover:scale-105 active:scale-95 pulsate-btn focus:outline-none focus:ring-4 focus:ring-pink-300">
+                Click here
+            </button>
+        </div>
+
+        <!-- Screen 2: Birthday Page (Hidden by default) -->
+        <div id="birthday-page" class="hidden flex-col items-center justify-center space-y-12 min-h-[60vh] birthday-gradient p-8 md:p-16 rounded-2xl shadow-inner transition-opacity duration-500 relative overflow-hidden">
+            
+            <div id="confetti-container" class="absolute inset-0 pointer-events-none"></div>
+
+            <div id="countdown-display" class="text-9xl md:text-[12rem] font-black text-white text-shadow-lg transform">
+                <!-- Countdown number will appear here -->
+            </div>
+
+            <!-- Final Birthday Message (Hidden by default) -->
+            <div id="final-message" class="hidden flex flex-col items-center justify-center space-y-4">
+                <p class="text-3xl md:text-5xl font-stylish text-yellow-300 leading-tight">
+                    Wishing you a very
+                </p>
+                <h2 class="text-6xl md:text-9xl font-black font-professional text-white uppercase tracking-widest reveal-message">
+                    HAPPY BIRTHDAY!
+                </h2>
+                <h3 class="text-5xl md:text-7xl font-stylish text-pink-700 bg-yellow-100 p-4 rounded-xl shadow-2xl mt-4">
+                    AYESHA APU 🎂
+                </h3>
+            </div>
+            
+            <p id="loading-message" class="text-xl text-white font-professional animate-pulse">
+                🎉 تجهيز ہو رہا ہے... براہ کرم انتظار کریں! 🎉
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Notification Message Box (Unchanged) -->
+    <div id="message-box" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-xs text-center">
+            <p id="message-text" class="text-lg font-professional text-gray-800 mb-4"></p>
+            <button onclick="document.getElementById('message-box').classList.add('hidden');" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition">ٹھیک ہے</button>
+        </div>
+    </div>
+
+    <script>
+        // Tone.js Setup for Professional Party Music and Sounds
+        let countdownNoise;
+        let blastEffect;
+        let kickDrum;
+        let hiHats;
+        let bassSynth;
+        let leadSynth;
+        let isAudioInitialized = false; // Flag to track initialization status
+        
+        const notes = ["C4", "G3", "A3", "F3"]; 
+        const leadMelody = ["C5", "E5", "G5", "C6", "G5", "E5"];
+
+        // Initialization function - MUST be awaited on user interaction
+        const initializeTone = async () => {
+            if (isAudioInitialized) return; // Prevent double initialization
+
+            // 1. Resume Context IMMEDIATELY on user interaction
+            if (Tone.context.state !== 'running') {
+                try {
+                    await Tone.context.resume();
+                } catch (e) {
+                    console.error("Failed to resume audio context:", e);
+                    // Continue, even if context failed, to allow visuals to proceed
+                }
+            }
+
+            // 2. Setup Synths (same as before)
+            countdownNoise = new Tone.NoiseSynth({
+                noise: { type: "pink" },
+                envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.05 },
+            }).toDestination();
+            countdownNoise.volume.value = -8; 
+
+            blastEffect = new Tone.MembraneSynth({
+                pitchDecay: 0.05, octaves: 8,
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.001, decay: 0.5, sustain: 0.01, release: 0.5, attackCurve: "exponential" }
+            }).toDestination();
+            blastEffect.volume.value = 0;
+
+            kickDrum = new Tone.MembraneSynth({
+                envelope: { attack: 0.01, decay: 0.4, sustain: 0.01, release: 0.8 },
+            }).toDestination();
+            kickDrum.volume.value = -6;
+
+            hiHats = new Tone.MetalSynth({
+                frequency: 200, envelope: { attack: 0.001, decay: 0.1, release: 0.1 },
+                harmonicity: 5.1, modulationIndex: 32, resonance: 4000, octave: 1.5,
+            }).toDestination();
+            hiHats.volume.value = -12;
+
+            bassSynth = new Tone.Synth({
+                oscillator: { type: "sawtooth" },
+                envelope: { attack: 0.005, decay: 0.1, sustain: 0.8, release: 0.5 },
+            }).toDestination();
+            bassSynth.volume.value = -10;
+
+            leadSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "square" },
+                envelope: { attack: 0.02, decay: 0.1, sustain: 0.5, release: 1 },
+            }).toDestination();
+            leadSynth.volume.value = -9;
+
+
+            // 3. Setup Sequences
+            Tone.Transport.bpm.value = 128; 
+
+            new Tone.Loop(time => { kickDrum.triggerAttackRelease("C1", "8n", time); }, "4n").start(0); 
+            new Tone.Sequence((time, note) => { hiHats.triggerAttackRelease("400hz", "32n", time); }, [0, 0.25, 0.5, 0.75], "8n").start(0);
+            new Tone.Sequence((time, note) => { bassSynth.triggerAttackRelease(note, "2n", time); }, notes, "2n").start(0); 
+            new Tone.Sequence((time, note) => { leadSynth.triggerAttackRelease(note, "4n", time); }, leadMelody.map(n => n === null ? null : n), "2n").start("1m"); 
+
+            // Stop transport initially
+            Tone.Transport.stop();
+            isAudioInitialized = true;
+        };
+
+        // Function to create and drop enhanced confetti particles (Unchanged)
+        const createConfetti = (count = 150) => {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#FFD700', '#FF1493', '#00BFFF', '#ADFF2F', '#FF6347', '#9370DB', '#FFFFFF'];
+            container.innerHTML = ''; 
+
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = `${Math.random() * 8 + 4}px`;
+                confetti.style.height = confetti.style.width;
+
+                if (Math.random() > 0.5) confetti.style.borderRadius = '0';
+                
+                confetti.style.animationDelay = `${Math.random() * 3}s`;
+                confetti.style.animationDuration = `${Math.random() * 3 + 4}s`;
+                
+                container.appendChild(confetti);
+                confetti.addEventListener('animationend', () => confetti.remove());
+            }
+        };
+
+        // Click Handler (Optimized to wait for Tone.js)
+        document.getElementById('click-button').addEventListener('click', async () => {
+            // 1. Initialize audio and wait for it to be ready
+            await initializeTone();
+            
+            // 2. Start Visual Transition only AFTER initialization is complete
+            const landingPage = document.getElementById('landing-page');
+            const birthdayPage = document.getElementById('birthday-page');
+            const appContainer = document.getElementById('app-container');
+
+            landingPage.classList.remove('opacity-100');
+            landingPage.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                landingPage.classList.add('hidden');
+                
+                appContainer.classList.remove('page-gradient', 'bg-white');
+                appContainer.classList.add('birthday-gradient');
+                appContainer.style.borderColor = '#FFD700';
+
+                birthdayPage.classList.remove('hidden');
+                setTimeout(() => {
+                    birthdayPage.classList.add('opacity-100');
+                    startCountdown(); // Start countdown only when audio is ready AND page is visible
+                }, 10);
+            }, 500);
+        });
+
+        // ** Countdown Logic (3, 2, 1) - Synchronized **
+        const startCountdown = () => {
+            const countdownDisplay = document.getElementById('countdown-display');
+            const finalMessage = document.getElementById('final-message');
+            const loadingMessage = document.getElementById('loading-message');
+            let count = 3;
+
+            loadingMessage.classList.add('hidden');
+
+            const interval = setInterval(async () => {
+                const currentTime = count; // Capture the current count for display
+
+                if (currentTime > 0) {
+                    // 1. Visual Update
+                    countdownDisplay.textContent = currentTime;
+                    countdownDisplay.classList.remove('opacity-0');
+                    countdownDisplay.classList.add('countdown-text'); 
+
+                    // 2. Audio Trigger (Synchronized with visual)
+                    // We trigger the sound immediately on the current time step
+                    countdownNoise.triggerAttackRelease("8n");
+
+                    // 3. Reset Animation
+                    setTimeout(() => {
+                        countdownDisplay.classList.remove('countdown-text');
+                    }, 500);
+
+                    count--;
+                } else {
+                    // Countdown Finished
+                    clearInterval(interval);
+                    countdownDisplay.classList.add('hidden');
+                    
+                    // 1. BLAST EFFECT
+                    blastEffect.triggerAttackRelease("C2", "2n"); 
+
+                    // 2. SHOW FINAL MESSAGE
+                    finalMessage.classList.remove('hidden');
+
+                    // 3. START MUSIC & CONFETTI
+                    Tone.Transport.start();
+                    createConfetti(200); 
+
+                    const ayeshaApuText = document.querySelector('#final-message h3');
+                    if (ayeshaApuText) {
+                        ayeshaApuText.classList.add('pulsate-btn');
+                    }
+                }
+            }, 1000); // 1 second interval
+        };
+
+        // Initial setup to ensure the first page is ready
+        window.addEventListener('load', () => {
+            document.getElementById('landing-page').classList.add('opacity-100');
+        });
+
+    </script>
+</body>
+</html>
+
